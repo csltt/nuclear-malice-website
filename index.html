@@ -56,26 +56,45 @@
     const maxAbs = Math.ceil(
       Math.max(...groups.flatMap((g) => g.points.flatMap(([x, y]) => [Math.abs(x), Math.abs(y)]))) / 10
     ) * 10;
-    const min = -maxAbs;
-    const max = maxAbs;
+    const baseMin = -maxAbs;
+    const baseMax = maxAbs;
+    const baseRange = baseMax - baseMin;
     let size = 800;
     let pad = 24;
     let activePointKey = null;
+    let view = { minX: baseMin, maxX: baseMax, minY: baseMin, maxY: baseMax };
 
     function toX(x) {
-      return pad + ((x - min) / (max - min)) * (size - 2 * pad);
+      return pad + ((x - view.minX) / (view.maxX - view.minX)) * (size - 2 * pad);
     }
     function toY(y) {
-      return size - pad - ((y - min) / (max - min)) * (size - 2 * pad);
+      return size - pad - ((y - view.minY) / (view.maxY - view.minY)) * (size - 2 * pad);
+    }
+    function fromScreenX(px) {
+      return view.minX + ((px - pad) / (size - 2 * pad)) * (view.maxX - view.minX);
+    }
+    function fromScreenY(py) {
+      return view.minY + ((size - pad - py) / (size - 2 * pad)) * (view.maxY - view.minY);
+    }
+    function clampView() {
+      let rangeX = view.maxX - view.minX;
+      let rangeY = view.maxY - view.minY;
+      if (rangeX >= baseRange) { rangeX = baseRange; view.minX = baseMin; view.maxX = baseMax; }
+      if (rangeY >= baseRange) { rangeY = baseRange; view.minY = baseMin; view.maxY = baseMax; }
+      if (view.minX < baseMin) { view.minX = baseMin; view.maxX = view.minX + rangeX; }
+      if (view.maxX > baseMax) { view.maxX = baseMax; view.minX = view.maxX - rangeX; }
+      if (view.minY < baseMin) { view.minY = baseMin; view.maxY = view.minY + rangeY; }
+      if (view.maxY > baseMax) { view.maxY = baseMax; view.minY = view.maxY - rangeY; }
     }
 
     function computeSize() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const checklistWidth = window.innerWidth > 700 ? 170 : 0;
-      const availableW = Math.max(280, vw - 48 - checklistWidth);
-      const availableH = Math.max(280, vh - 48);
-      const available = Math.min(availableW, availableH, 960);
+      const sideSpace = vw > 700 ? 260 : 20;
+      const verticalSpace = vw > 700 ? 32 : 180;
+      const availableW = Math.max(280, vw - sideSpace);
+      const availableH = Math.max(280, vh - verticalSpace);
+      const available = Math.min(availableW, availableH, 920);
       size = Math.floor(available);
       pad = Math.max(20, Math.round(size * 0.05));
       canvas.width = size;
@@ -195,6 +214,9 @@
       wrap.querySelectorAll('.point-btn').forEach((el) => el.remove());
       points.forEach((point) => {
         if (!isGroupEnabled(point.group)) return;
+        const x = toX(point.x);
+        const y = toY(point.y);
+        if (x < pad - 10 || x > size - pad + 10 || y < pad - 10 || y > size - pad + 10) return;
         const btn = document.createElement('button');
         btn.className = 'point-btn';
         btn.type = 'button';
@@ -203,8 +225,8 @@
         btn.title = `${point.name} (${point.x}, ${point.y})`;
         btn.setAttribute('aria-label', `Group ${point.group}, ${point.name}, x ${point.x}, y ${point.y}`);
         btn.setAttribute('aria-pressed', activePointKey === point.key ? 'true' : 'false');
-        btn.style.left = toX(point.x) + 'px';
-        btn.style.top = toY(point.y) + 'px';
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
         btn.style.backgroundColor = point.color;
         btn.style.boxShadow = '0 0 4px rgba(255, 255, 255, 0.35)';
         btn.addEventListener('click', (e) => {
@@ -223,7 +245,13 @@
       if (activePointKey) {
         const activePoint = points.find((p) => p.key === activePointKey);
         if (activePoint && isGroupEnabled(activePoint.group)) {
-          positionInfo(activePoint);
+          const ax = toX(activePoint.x);
+          const ay = toY(activePoint.y);
+          if (ax >= pad - 10 && ax <= size - pad + 10 && ay >= pad - 10 && ay <= size - pad + 10) {
+            positionInfo(activePoint);
+          } else {
+            info.classList.remove('show');
+          }
         } else {
           hideInfo();
         }
@@ -236,6 +264,85 @@
       renderPoints();
     }
 
+    function zoomAt(clientX, clientY, factor) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      if (px < pad || px > size - pad || py < pad || py > size - pad) return;
+      const centerX = fromScreenX(px);
+      const centerY = fromScreenY(py);
+      const currentRangeX = view.maxX - view.minX;
+      const currentRangeY = view.maxY - view.minY;
+      const newRangeX = Math.min(baseRange, Math.max(baseRange / 20, currentRangeX * factor));
+      const newRangeY = Math.min(baseRange, Math.max(baseRange / 20, currentRangeY * factor));
+      const rx = (centerX - view.minX) / currentRangeX;
+      const ry = (centerY - view.minY) / currentRangeY;
+      view.minX = centerX - rx * newRangeX;
+      view.maxX = view.minX + newRangeX;
+      view.minY = centerY - ry * newRangeY;
+      view.maxY = view.minY + newRangeY;
+      clampView();
+      renderPoints();
+    }
+
+    let dragging = false;
+    let dragStart = null;
+    let dragMoved = false;
+
+    wrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 0.85 : 1.15;
+      zoomAt(e.clientX, e.clientY, factor);
+    }, { passive: false });
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest('.point-btn') || e.target.closest('.info')) return;
+      dragging = true;
+      dragMoved = false;
+      dragStart = { x: e.clientX, y: e.clientY, minX: view.minX, maxX: view.maxX, minY: view.minY, maxY: view.maxY };
+      wrap.classList.add('dragging');
+      wrap.setPointerCapture(e.pointerId);
+    });
+
+    wrap.addEventListener('pointermove', (e) => {
+      if (!dragging || !dragStart) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+      const rangeX = dragStart.maxX - dragStart.minX;
+      const rangeY = dragStart.maxY - dragStart.minY;
+      const dataDx = -(dx / (size - 2 * pad)) * rangeX;
+      const dataDy = (dy / (size - 2 * pad)) * rangeY;
+      view.minX = dragStart.minX + dataDx;
+      view.maxX = dragStart.maxX + dataDx;
+      view.minY = dragStart.minY + dataDy;
+      view.maxY = dragStart.maxY + dataDy;
+      clampView();
+      renderPoints();
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      dragStart = null;
+      wrap.classList.remove('dragging');
+      if (e && wrap.hasPointerCapture && wrap.hasPointerCapture(e.pointerId)) {
+        wrap.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    wrap.addEventListener('pointerup', endDrag);
+    wrap.addEventListener('pointercancel', endDrag);
+    wrap.addEventListener('pointerleave', (e) => { if (e.pressure === 0) endDrag(e); });
+
+    wrap.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.point-btn') || e.target.closest('.info')) return;
+      view = { minX: baseMin, maxX: baseMax, minY: baseMin, maxY: baseMax };
+      hideInfo();
+      renderPoints();
+    });
+
     checklist.addEventListener('change', (e) => {
       const input = e.target;
       if (!input || !input.matches('input[type="checkbox"][data-group]')) return;
@@ -245,7 +352,16 @@
     });
 
     render();
-    window.addEventListener('resize', render);
+    window.addEventListener('resize', () => {
+      const oldSize = size;
+      computeSize();
+      // keep view proportional on resize
+      if (oldSize !== size) {
+        clampView();
+      }
+      drawGraph();
+      renderPoints();
+    });
 
     document.addEventListener('click', (e) => {
       if (!info.classList.contains('show')) return;
