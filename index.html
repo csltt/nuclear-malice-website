@@ -3,37 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>the nexus</title>
+  <title>2D Graph - Interactive Groups</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="page">
     <div class="side-text" id="side-text" aria-label="Group details">
       <div class="text-block" data-group="1" hidden>
-        <div class="text-title">reality milestone I</div>
-        <div class="text-body">access to c2 realities</div>
-        <div class="text-body">legendary peeking enabled</div>
-        <div class="text-body">+3 prestige</div>
+        <div class="text-title">Class 1 Title</div>
+        <div class="text-body">Add your text for Class 1 realities here.</div>
       </div>
       <div class="text-block" data-group="2" hidden>
-        <div class="text-title">reality milestone II</div>
-        <div class="text-body">access to c3 realities</div>
-        <div class="text-body">permanent 2nd amplifier slot</div>
-        <div class="text-body">+5 prestige</div>
+        <div class="text-title">Class 2 Title</div>
+        <div class="text-body">Add your text for Class 2 realities here.</div>
       </div>
       <div class="text-block" data-group="3" hidden>
-        <div class="text-title">reality milestone III</div>
-        <div class="text-body">access to c4 realities</div>
-        <div class="text-body">improved celestial market setting</div>
-        <div class="text-body">+8 prestige</div>
+        <div class="text-title">Class 3 Title</div>
+        <div class="text-body">Add your text for Class 3 realities here.</div>
       </div>
       <div class="text-block" data-group="4" hidden>
-        <div class="text-title">reality milestone IV</div>
-        <div class="text-body">placeholder</div>
+        <div class="text-title">Class 4 Title</div>
+        <div class="text-body">Add your text for Class 4 realities here.</div>
       </div>
       <div class="text-block" data-group="5" hidden>
-        <div class="text-title">reality milestone V</div>
-        <div class="text-body">placeholder</div>
+        <div class="text-title">Class 5 Title</div>
+        <div class="text-body">Add your text for Class 5 realities here.</div>
       </div>
     </div>
 
@@ -45,23 +39,23 @@
     <div class="checklist" id="checklist" aria-label="Group visibility checklist">
       <label class="check-item" data-group="1" style="--group-color:#3500d1">
         <input type="checkbox" data-group="1">
-        <span>class 1 realities</span>
+        <span>Class 1 realities</span>
       </label>
       <label class="check-item" data-group="2" style="--group-color:#00a7c3" hidden>
         <input type="checkbox" data-group="2">
-        <span>class 2 realities</span>
+        <span>Class 2 realities</span>
       </label>
       <label class="check-item" data-group="3" style="--group-color:#17b026" hidden>
         <input type="checkbox" data-group="3">
-        <span>class 3 realities</span>
+        <span>Class 3 realities</span>
       </label>
       <label class="check-item" data-group="4" style="--group-color:#eaac2d" hidden>
         <input type="checkbox" data-group="4">
-        <span>class 4 realities</span>
+        <span>Class 4 realities</span>
       </label>
       <label class="check-item" data-group="5" style="--group-color:#de1d1d" hidden>
         <input type="checkbox" data-group="5">
-        <span>class 5 realities</span>
+        <span>Class 5 realities</span>
       </label>
     </div>
   </div>
@@ -194,7 +188,7 @@
 
     function drawGraph() {
       ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = '#141414';
+      ctx.fillStyle = '#1a1a1a';
       ctx.fillRect(0, 0, size, size);
     }
 
@@ -224,14 +218,10 @@
           <span class="swatch" style="background:${point.color}"></span>
           <strong>${point.name}</strong>
         </div>
-        <div class="row">Group: ${point.group}</div>
-        <div class="row">X: ${point.x}</div>
-        <div class="row">Y: ${point.y}</div>
-        <div class="row">Position: (${point.x}, ${point.y})</div>
         <div class="row desc">${description}</div>
         <label class="more-toggle">
           <input type="checkbox" id="more-toggle">
-          <span>More info</span>
+          <span>reality:</span>
         </label>
         <div class="more-content" id="more-content">${moreText}</div>
       `;
@@ -321,8 +311,13 @@
       syncSideText();
     }
 
+    const NAME_ZOOM_THRESHOLD = 6;
+
     function renderPoints() {
-      wrap.querySelectorAll('.point-btn').forEach((el) => el.remove());
+      wrap.querySelectorAll('.point-btn, .point-tag').forEach((el) => el.remove());
+      const zoom = baseRange / (view.maxX - view.minX);
+      const showTags = zoom >= NAME_ZOOM_THRESHOLD;
+      const tagFontSize = Math.min(28, Math.max(11, zoom * 1.4));
       points.forEach((point) => {
         if (!isGroupEnabled(point.group)) return;
         const x = toX(point.x);
@@ -351,6 +346,16 @@
           }
         });
         wrap.appendChild(btn);
+
+        if (showTags) {
+          const tag = document.createElement('div');
+          tag.className = 'point-tag';
+          tag.textContent = point.name;
+          tag.style.left = x + 'px';
+          tag.style.top = (y + 10) + 'px';
+          tag.style.fontSize = tagFontSize + 'px';
+          wrap.appendChild(tag);
+        }
       });
 
       if (activePointKey) {
