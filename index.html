@@ -3,31 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2D Graph - Interactive Groups</title>
+  <title>the nexus</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="page">
     <div class="side-text" id="side-text" aria-label="Group details">
       <div class="text-block" data-group="1" hidden>
-        <div class="text-title">Class 1 Title</div>
-        <div class="text-body">Add your text for Class 1 realities here.</div>
+        <div class="text-title">reality milestone I</div>
+        <div class="text-body">access to class 2 realities</div>
+        <div class="text-body">legendary peeking enabled: 2 chips per 5 cards</div>
+        <div class="text-body">+3 prestige</div>
       </div>
       <div class="text-block" data-group="2" hidden>
-        <div class="text-title">Class 2 Title</div>
-        <div class="text-body">Add your text for Class 2 realities here.</div>
+        <div class="text-title">reality milestone II</div>
+        <div class="text-body">access to class 3 realities</div>
+        <div class="text-body">permanent 2nd amplifier slot</div>
+        <div class="text-body">+5 prestige</div>
       </div>
       <div class="text-block" data-group="3" hidden>
-        <div class="text-title">Class 3 Title</div>
-        <div class="text-body">Add your text for Class 3 realities here.</div>
+        <div class="text-title">reality milestone III</div>
+        <div class="text-body">access to class 4 realities</div>
+        <div class="text-body">improved celestial market setting</div>
+        <div class="text-body">+8 prestige</div>
       </div>
       <div class="text-block" data-group="4" hidden>
-        <div class="text-title">Class 4 Title</div>
-        <div class="text-body">Add your text for Class 4 realities here.</div>
+        <div class="text-title">reality milestone IV</div>
+        <div class="text-body">access to class 5 realities</div>
+        <div class="text-body">placeholder</div>
+        <div class="text-body">placeholder</div>
       </div>
       <div class="text-block" data-group="5" hidden>
-        <div class="text-title">Class 5 Title</div>
-        <div class="text-body">Add your text for Class 5 realities here.</div>
+        <div class="text-title">reality milestone V</div>
+        <div class="text-body">placeholder</div>
+        <div class="text-body">placeholder</div>
+        <div class="text-body">placeholder</div>
       </div>
     </div>
 
@@ -39,23 +49,23 @@
     <div class="checklist" id="checklist" aria-label="Group visibility checklist">
       <label class="check-item" data-group="1" style="--group-color:#3500d1">
         <input type="checkbox" data-group="1">
-        <span>Class 1 realities</span>
+        <span>class 1 realities</span>
       </label>
       <label class="check-item" data-group="2" style="--group-color:#00a7c3" hidden>
         <input type="checkbox" data-group="2">
-        <span>Class 2 realities</span>
+        <span>class 2 realities</span>
       </label>
       <label class="check-item" data-group="3" style="--group-color:#17b026" hidden>
         <input type="checkbox" data-group="3">
-        <span>Class 3 realities</span>
+        <span>class 3 realities</span>
       </label>
       <label class="check-item" data-group="4" style="--group-color:#eaac2d" hidden>
         <input type="checkbox" data-group="4">
-        <span>Class 4 realities</span>
+        <span>class 4 realities</span>
       </label>
       <label class="check-item" data-group="5" style="--group-color:#de1d1d" hidden>
         <input type="checkbox" data-group="5">
-        <span>Class 5 realities</span>
+        <span>class 5 realities</span>
       </label>
     </div>
   </div>
@@ -73,13 +83,13 @@
         id: 1,
         color: '#3500d1',
         points: [
-          { name: '', x: -12.61, y: 14.94, desc: '', more: '', list: [] },
-          { name: '', x: 12.864, y: 5.331, desc: '', more: '', list: [] },
-          { name: '', x: 23.31, y: -12.36, desc: '', more: '', list: [] },
-          { name: '', x: 7.753, y: -11.3, desc: '', more: '', list: [] },
-          { name: '', x: -11.317, y: -24.723, desc: '', more: '', list: [] },
-          { name: '', x: -18.79, y: -13.8, desc: '', more: '', list: [] },
-          { name: '', x: -28.938, y: 8.23, desc: '', more: '', list: [] }
+          { name: 'SLT-1b', x: -12.61, y: 14.94, desc: 'Be the reason a shop consists of 10 slots.', more: 'A 10 slot shop is constantly displayed throughout the game. Each player starts with 3 chips. For every uppercard or undercard anyone else plays, you generate 1 chip. You may reroll abilities in shop for 2 chips per ability, after which you receive purchasing priority for that given reroll.', list: [] },
+          { name: 'RFT', x: 12.864, y: 5.331, desc: 'Summon a rift of 10s.', more: 'All players must play two turns worth of cards per turn. You may always choose whether or not to take another turn after playing an undercard. Pickups count as 1 turn.', list: [] },
+          { name: 'ITR-1b', x: 23.31, y: -12.36, desc: 'Win a game with 3 iteration wins, with the game consisting of only 3 iterations.', more: 'Each player begins with 1 undercard, 1 uppercard, and 1 card in hand. There is no deck. Play stops as soon as someone runs out of cards, after which the winner stacks another 1 of each card. Reality is won by the first person to win with a starting deal of 3 of each type of card.', list: [] },
+          { name: 'ABL', x: 7.753, y: -11.3, desc: 'Use 8 abilities in a single turn outside of a 2v2.', more: 'Each player begins with 5 random abilities. For every clear you perform, generate a random ability.', list: [] },
+          { name: 'RYL', x: -11.317, y: -24.723, desc: 'Void with a partial royal flush.', more: 'Each time there is a 4-card clear, three random cards are pulled out of the discard pile. All players compete to create the best poker hand available using the three pulled cards and two cards from their hand of their selection. Whoever holds the best poker hand receives immunity for their next main pile pickup.', list: [] },
+          { name: 'SPR', x: -18.79, y: -13.8, desc: 'Play 3 superpositioned aces in a single turn.', more: 'All card values are inverted. 10s keep their functionality, Queens inherit 2s functionality.', list: [] },
+          { name: 'GEN', x: -28.938, y: 8.23, desc: 'Generate 15 chips in a single iteration.', more: 'Upon each pickup, gain 1 chip. Spend 1 chip to skip your turn.', list: [] }
         ]
       },
       {
