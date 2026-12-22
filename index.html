@@ -8,33 +8,55 @@
 </head>
 <body>
   <div class="page">
-    <div class="layout">
-      <div class="graph-wrap" id="wrap">
-        <canvas id="graph" aria-label="2D graph with 35 plotted points" role="img"></canvas>
-        <div id="info" class="info" aria-live="polite"></div>
+    <div class="side-text" id="side-text" aria-label="Group details">
+      <div class="text-block" data-group="1" hidden>
+        <div class="text-title">Class 1 Title</div>
+        <div class="text-body">Add your text for Class 1 realities here.</div>
       </div>
-      <div class="checklist" id="checklist" aria-label="Group visibility checklist">
-        <label class="check-item" data-group="1" style="--group-color:#3500d1">
-          <input type="checkbox" data-group="1">
-          <span>Class 1 realities</span>
-        </label>
-        <label class="check-item" data-group="2" style="--group-color:#00a7c3" hidden>
-          <input type="checkbox" data-group="2">
-          <span>Class 2 realities</span>
-        </label>
-        <label class="check-item" data-group="3" style="--group-color:#17b026" hidden>
-          <input type="checkbox" data-group="3">
-          <span>Class 3 realities</span>
-        </label>
-        <label class="check-item" data-group="4" style="--group-color:#eaac2d" hidden>
-          <input type="checkbox" data-group="4">
-          <span>Class 4 realities</span>
-        </label>
-        <label class="check-item" data-group="5" style="--group-color:#de1d1d" hidden>
-          <input type="checkbox" data-group="5">
-          <span>Class 5 realities</span>
-        </label>
+      <div class="text-block" data-group="2" hidden>
+        <div class="text-title">Class 2 Title</div>
+        <div class="text-body">Add your text for Class 2 realities here.</div>
       </div>
+      <div class="text-block" data-group="3" hidden>
+        <div class="text-title">Class 3 Title</div>
+        <div class="text-body">Add your text for Class 3 realities here.</div>
+      </div>
+      <div class="text-block" data-group="4" hidden>
+        <div class="text-title">Class 4 Title</div>
+        <div class="text-body">Add your text for Class 4 realities here.</div>
+      </div>
+      <div class="text-block" data-group="5" hidden>
+        <div class="text-title">Class 5 Title</div>
+        <div class="text-body">Add your text for Class 5 realities here.</div>
+      </div>
+    </div>
+
+    <div class="graph-wrap" id="wrap">
+      <canvas id="graph" aria-label="2D graph with 35 plotted points" role="img"></canvas>
+      <div id="info" class="info" aria-live="polite"></div>
+    </div>
+
+    <div class="checklist" id="checklist" aria-label="Group visibility checklist">
+      <label class="check-item" data-group="1" style="--group-color:#3500d1">
+        <input type="checkbox" data-group="1">
+        <span>Class 1 realities</span>
+      </label>
+      <label class="check-item" data-group="2" style="--group-color:#00a7c3" hidden>
+        <input type="checkbox" data-group="2">
+        <span>Class 2 realities</span>
+      </label>
+      <label class="check-item" data-group="3" style="--group-color:#17b026" hidden>
+        <input type="checkbox" data-group="3">
+        <span>Class 3 realities</span>
+      </label>
+      <label class="check-item" data-group="4" style="--group-color:#eaac2d" hidden>
+        <input type="checkbox" data-group="4">
+        <span>Class 4 realities</span>
+      </label>
+      <label class="check-item" data-group="5" style="--group-color:#de1d1d" hidden>
+        <input type="checkbox" data-group="5">
+        <span>Class 5 realities</span>
+      </label>
     </div>
   </div>
 
@@ -44,6 +66,7 @@
     const wrap = document.getElementById('wrap');
     const info = document.getElementById('info');
     const checklist = document.getElementById('checklist');
+    const sideText = document.getElementById('side-text');
 
     const groups = [
       {
@@ -150,8 +173,8 @@
     function computeSize() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const sideSpace = vw > 700 ? 260 : 20;
-      const verticalSpace = vw > 700 ? 32 : 180;
+      const sideSpace = vw > 900 ? 620 : 20;
+      const verticalSpace = vw > 900 ? 32 : 220;
       const availableW = Math.max(280, vw - sideSpace);
       const availableH = Math.max(280, vh - verticalSpace);
       const available = Math.min(availableW, availableH, 920);
@@ -205,7 +228,6 @@
           <span>More info</span>
         </label>
         <div class="more-content" id="more-content">${moreText}</div>
-        <button type="button" id="close-info" class="close-btn">Close</button>
       `;
 
       info.classList.add('show');
@@ -216,12 +238,6 @@
       moreToggle.addEventListener('change', () => {
         moreContent.classList.toggle('show', moreToggle.checked);
         positionInfo(point);
-      });
-
-      info.querySelector('#close-info').addEventListener('click', (e) => {
-        e.stopPropagation();
-        hideInfo();
-        btn.focus();
       });
     }
 
@@ -270,6 +286,13 @@
       return !!(input && input.checked);
     }
 
+    function syncSideText() {
+      sideText.querySelectorAll('.text-block').forEach((block) => {
+        const groupId = Number(block.dataset.group);
+        block.hidden = !isGroupEnabled(groupId);
+      });
+    }
+
     function syncChecklist(changedId) {
       const changedInput = checklist.querySelector(`input[data-group="${changedId}"]`);
       if (!changedInput) return;
@@ -289,6 +312,7 @@
           if (activePoint && !isGroupEnabled(activePoint.group)) hideInfo();
         }
       }
+      syncSideText();
     }
 
     function renderPoints() {
@@ -433,6 +457,7 @@
     });
 
     render();
+    syncSideText();
     window.addEventListener('resize', () => {
       const oldSize = size;
       computeSize();
