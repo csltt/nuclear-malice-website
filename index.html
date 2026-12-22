@@ -8,20 +8,9 @@
 </head>
 <body>
   <div class="page">
-    <header class="header">
-      <h1>2D Graph</h1>
-      <p class="hint">Click a point to view its info.</p>
-    </header>
     <div class="graph-wrap" id="wrap">
       <canvas id="graph" aria-label="2D graph with 35 plotted points" role="img"></canvas>
       <div id="info" class="info" aria-live="polite"></div>
-    </div>
-    <div class="legend" aria-label="Point groups legend">
-      <span class="legend-item"><span class="swatch" style="background:#3500d1"></span>Group 1</span>
-      <span class="legend-item"><span class="swatch" style="background:#00a7c3"></span>Group 2</span>
-      <span class="legend-item"><span class="swatch" style="background:#17b026"></span>Group 3</span>
-      <span class="legend-item"><span class="swatch" style="background:#eaac2d"></span>Group 4</span>
-      <span class="legend-item"><span class="swatch" style="background:#de1d1d"></span>Group 5</span>
     </div>
   </div>
 
@@ -32,7 +21,7 @@
     const info = document.getElementById('info');
 
     const groups = [
-      { id: 1, color: '#3500d1', points: [[-12.6,14.9],[-84,78],[-69,65],[-67,83],[-55,78],[-47,90],[-42,63]] },
+      { id: 1, color: '#3500d1', points: [[-87,84],[-84,78],[-69,65],[-67,83],[-55,78],[-47,90],[-42,63]] },
       { id: 2, color: '#00a7c3', points: [[-82,35],[-75,44],[-65,50],[-60,32],[-54,26],[-48,43],[-40,30]] },
       { id: 3, color: '#17b026', points: [[-27,-39],[-21,-28],[-15,-38],[-8,-45],[-2,-32],[5,-25],[10,-40]] },
       { id: 4, color: '#eaac2d', points: [[19,42],[28,33],[35,27],[42,36],[48,22],[55,45],[60,30]] },
@@ -55,13 +44,9 @@
     function computeSize() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const header = document.querySelector('.header');
-      const legend = document.querySelector('.legend');
-      const reserved = header.offsetHeight + legend.offsetHeight + 72;
-      const availableH = Math.max(320, vh - reserved);
-      const availableW = Math.max(320, vw - 32);
-      size = Math.floor(Math.min(availableW, availableH, 900));
-      pad = Math.max(42, Math.round(size * 0.07));
+      const available = Math.max(320, Math.min(vw - 32, vh - 32, 960));
+      size = Math.floor(available);
+      pad = Math.max(24, Math.round(size * 0.05));
       canvas.width = size;
       canvas.height = size;
       wrap.style.width = size + 'px';
@@ -72,58 +57,6 @@
       ctx.clearRect(0, 0, size, size);
       ctx.fillStyle = '#141414';
       ctx.fillRect(0, 0, size, size);
-
-      // Grid
-      ctx.strokeStyle = '#2a2a2a';
-      ctx.lineWidth = 1;
-      ctx.fillStyle = '#9a9a9a';
-      ctx.font = Math.max(10, Math.round(size * 0.016)) + 'px sans-serif';
-      for (let v = min; v <= max; v += 20) {
-        const px = toX(v);
-        const py = toY(v);
-        ctx.beginPath();
-        ctx.moveTo(px, pad);
-        ctx.lineTo(px, size - pad);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(pad, py);
-        ctx.lineTo(size - pad, py);
-        ctx.stroke();
-
-        if (v !== 0) {
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          ctx.fillText(String(v), px, toY(0) + 6);
-          ctx.textAlign = 'right';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(v), toX(0) - 8, py);
-        }
-      }
-
-      // Axes (origin centered)
-      ctx.strokeStyle = '#bdbdbd';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(toX(min), toY(0));
-      ctx.lineTo(toX(max), toY(0));
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(toX(0), toY(min));
-      ctx.lineTo(toX(0), toY(max));
-      ctx.stroke();
-
-      // Origin and axis labels
-      ctx.fillStyle = '#d6d6d6';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('0', toX(0) + 4, toY(0) + 4);
-      ctx.font = Math.max(12, Math.round(size * 0.018)) + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText('X', size - pad + 18, toY(0) - 8);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Y', toX(0) + 8, pad - 16);
     }
 
     function hideInfo() {
