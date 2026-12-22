@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Graph - Interactive Groups</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1>2D Graph</h1>
+      <p class="hint">Click a point to view its info.</p>
+    </header>
+    <div class="graph-wrap" id="wrap">
+      <canvas id="graph" aria-label="2D graph with 35 plotted points" role="img"></canvas>
+      <div id="info" class="info" aria-live="polite"></div>
+    </div>
+    <div class="legend" aria-label="Point groups legend">
+      <span class="legend-item"><span class="swatch" style="background:#3500d1"></span>Group 1</span>
+      <span class="legend-item"><span class="swatch" style="background:#00a7c3"></span>Group 2</span>
+      <span class="legend-item"><span class="swatch" style="background:#17b026"></span>Group 3</span>
+      <span class="legend-item"><span class="swatch" style="background:#eaac2d"></span>Group 4</span>
+      <span class="legend-item"><span class="swatch" style="background:#de1d1d"></span>Group 5</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('graph');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const info = document.getElementById('info');
+
+    const groups = [
+      { id: 1, color: '#3500d1', points: [[-87,84],[-84,78],[-69,65],[-67,83],[-55,78],[-47,90],[-42,63]] },
+      { id: 2, color: '#00a7c3', points: [[-82,35],[-75,44],[-65,50],[-60,32],[-54,26],[-48,43],[-40,30]] },
+      { id: 3, color: '#17b026', points: [[-27,-39],[-21,-28],[-15,-38],[-8,-45],[-2,-32],[5,-25],[10,-40]] },
+      { id: 4, color: '#eaac2d', points: [[19,42],[28,33],[35,27],[42,36],[48,22],[55,45],[60,30]] },
+      { id: 5, color: '#de1d1d', points: [[56,-28],[62,-20],[67,-40],[72,-31],[76,-55],[81,-42],[87,-34]] }
+    ];
+
+    const min = -100;
+    const max = 100;
+    let size = 800;
+    let pad = 56;
+    let activePointKey = null;
+
+    function toX(x) {
+      return pad + ((x - min) / (max - min)) * (size - 2 * pad);
+    }
+    function toY(y) {
+      return size - pad - ((y - min) / (max - min)) * (size - 2 * pad);
+    }
+
+    function computeSize() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const header = document.querySelector('.header');
+      const legend = document.querySelector('.legend');
+      const reserved = header.offsetHeight + legend.offsetHeight + 72;
+      const availableH = Math.max(320, vh - reserved);
+      const availableW = Math.max(320, vw - 32);
+      size = Math.floor(Math.min(availableW, availableH, 900));
+      pad = Math.max(42, Math.round(size * 0.07));
+      canvas.width = size;
+      canvas.height = size;
+      wrap.style.width = size + 'px';
+      wrap.style.height = size + 'px';
+    }
+
+    function drawGraph() {
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#141414';
+      ctx.fillRect(0, 0, size, size);
+
+      // Grid
+      ctx.strokeStyle = '#2a2a2a';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#9a9a9a';
+      ctx.font = Math.max(10, Math.round(size * 0.016)) + 'px sans-serif';
+      for (let v = min; v <= max; v += 20) {
+        const px = toX(v);
+        const py = toY(v);
+        ctx.beginPath();
+        ctx.moveTo(px, pad);
+        ctx.lineTo(px, size - pad);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(pad, py);
+        ctx.lineTo(size - pad, py);
+        ctx.stroke();
+
+        if (v !== 0) {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(v), px, toY(0) + 6);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(v), toX(0) - 8, py);
+        }
+      }
+
+      // Axes (origin centered)
+      ctx.strokeStyle = '#bdbdbd';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(toX(min), toY(0));
+      ctx.lineTo(toX(max), toY(0));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(min));
+      ctx.lineTo(toX(0), toY(max));
+      ctx.stroke();
+
+      // Origin and axis labels
+      ctx.fillStyle = '#d6d6d6';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('0', toX(0) + 4, toY(0) + 4);
+      ctx.font = Math.max(12, Math.round(size * 0.018)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('X', size - pad + 18, toY(0) - 8);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Y', toX(0) + 8, pad - 16);
+    }
+
+    function hideInfo() {
+      info.classList.remove('show');
+      info.innerHTML = '';
+      const active = wrap.querySelector('.point-btn[aria-pressed="true"]');
+      if (active) active.setAttribute('aria-pressed', 'false');
+      activePointKey = null;
+    }
+
+    function showInfo(point, btn) {
+      if (activePointKey === point.key && info.classList.contains('show')) {
+        hideInfo();
+        return;
+      }
+      const prev = wrap.querySelector('.point-btn[aria-pressed="true"]');
+      if (prev) prev.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-pressed', 'true');
+      activePointKey = point.key;
+
+      info.innerHTML = `
+        <div class="info-header">
+          <span class="swatch" style="background:${point.color}"></span>
+          <strong>${point.name}</strong>
+        </div>
+        <div class="row">Group: ${point.group}</div>
+        <div class="row">X: ${point.x}</div>
+        <div class="row">Y: ${point.y}</div>
+        <div class="row">Position: (${point.x}, ${point.y})</div>
+        <button type="button" id="close-info" class="close-btn">Close</button>
+      `;
+
+      info.classList.add('show');
+      positionInfo(point);
+
+      info.querySelector('#close-info').addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideInfo();
+        btn.focus();
+      });
+    }
+
+    function positionInfo(point) {
+      if (!info.classList.contains('show')) return;
+      const px = toX(point.x);
+      const py = toY(point.y);
+      const panelW = info.offsetWidth || 200;
+      const panelH = info.offsetHeight || 150;
+      let left = px + 12;
+      let top = py - 10;
+      if (left + panelW > size - 8) left = px - panelW - 12;
+      if (left < 8) left = 8;
+      if (top + panelH > size - 8) top = size - panelH - 8;
+      if (top < 8) top = 8;
+      info.style.left = left + 'px';
+      info.style.top = top + 'px';
+    }
+
+    function getPointData() {
+      const data = [];
+      groups.forEach((group) => {
+        group.points.forEach(([x, y], i) => {
+          data.push({
+            key: `g${group.id}p${i + 1}`,
+            name: `G${group.id}-P${i + 1}`,
+            group: group.id,
+            color: group.color,
+            x,
+            y
+          });
+        });
+      });
+      return data;
+    }
+
+    const points = getPointData();
+
+    function renderPoints() {
+      wrap.querySelectorAll('.point-btn').forEach((el) => el.remove());
+      points.forEach((point) => {
+        const btn = document.createElement('button');
+        btn.className = 'point-btn';
+        btn.type = 'button';
+        btn.dataset.key = point.key;
+        btn.title = `${point.name} (${point.x}, ${point.y})`;
+        btn.setAttribute('aria-label', `Group ${point.group}, ${point.name}, x ${point.x}, y ${point.y}`);
+        btn.setAttribute('aria-pressed', activePointKey === point.key ? 'true' : 'false');
+        btn.style.left = toX(point.x) + 'px';
+        btn.style.top = toY(point.y) + 'px';
+        btn.style.backgroundColor = point.color;
+        btn.style.boxShadow = `0 0 0 2px rgba(255,255,255,0.12), 0 0 8px ${point.color}`;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showInfo(point, btn);
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            hideInfo();
+            btn.focus();
+          }
+        });
+        wrap.appendChild(btn);
+      });
+
+      if (activePointKey) {
+        const activePoint = points.find((p) => p.key === activePointKey);
+        if (activePoint) positionInfo(activePoint);
+      }
+    }
+
+    function render() {
+      computeSize();
+      drawGraph();
+      renderPoints();
+      if (activePointKey) {
+        const activePoint = points.find((p) => p.key === activePointKey);
+        if (activePoint) positionInfo(activePoint);
+      }
+    }
+
+    render();
+    window.addEventListener('resize', render);
+
+    document.addEventListener('click', (e) => {
+      if (!info.classList.contains('show')) return;
+      if (info.contains(e.target)) return;
+      if (e.target.classList && e.target.classList.contains('point-btn')) return;
+      hideInfo();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideInfo();
+    });
+  </script>
+</body>
+</html>
