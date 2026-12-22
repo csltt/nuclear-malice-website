@@ -46,15 +46,75 @@
     const checklist = document.getElementById('checklist');
 
     const groups = [
-      { id: 1, color: '#3500d1', points: [[-12.61,14.94],[12.864,5.331],[23.31,-12.36],[7.753,-11.3],[-11.317,-24.723],[-18.79,-13.8],[-28.938,8.23]] },
-      { id: 2, color: '#00a7c3', points: [[-26.29,26.62],[24.99,31.22],[37.59,7.948],[27.513,-27.477],[8.689,-39.33],[-34.74,-32.96],[-47.78,-9.691]] },
-      { id: 3, color: '#17b026', points: [[-73.9,60.88],[-24.19,48.85],[17.5,62.89],[66.4,23.99],[30.54,-46.78],[-38.232,-64.833],[-68.5,-31.75]] },
-      { id: 4, color: '#eaac2d', points: [[-51.83,128.27],[54.17,97.45],[98.06,-21.15],[75.65,-108.94],[-52.76,-111.27],[-163.42,-27.22],[-128.4,42.82]] },
-      { id: 5, color: '#de1d1d', points: [[98.95,177.59],[164.21,60.39],[172,-89.8],[-25.27,-202.08],[-155.1,-109.5],[-238,40.74],[-133.4,143.9]] }
+      {
+        id: 1,
+        color: '#3500d1',
+        points: [
+          { x: -12.61, y: 14.94, desc: '', more: '' },
+          { x: 12.864, y: 5.331, desc: '', more: '' },
+          { x: 23.31, y: -12.36, desc: '', more: '' },
+          { x: 7.753, y: -11.3, desc: '', more: '' },
+          { x: -11.317, y: -24.723, desc: '', more: '' },
+          { x: -18.79, y: -13.8, desc: '', more: '' },
+          { x: -28.938, y: 8.23, desc: '', more: '' }
+        ]
+      },
+      {
+        id: 2,
+        color: '#00a7c3',
+        points: [
+          { x: -26.29, y: 26.62, desc: '', more: '' },
+          { x: 24.99, y: 31.22, desc: '', more: '' },
+          { x: 37.59, y: 7.948, desc: '', more: '' },
+          { x: 27.513, y: -27.477, desc: '', more: '' },
+          { x: 8.689, y: -39.33, desc: '', more: '' },
+          { x: -34.74, y: -32.96, desc: '', more: '' },
+          { x: -47.78, y: -9.691, desc: '', more: '' }
+        ]
+      },
+      {
+        id: 3,
+        color: '#17b026',
+        points: [
+          { x: -73.9, y: 60.88, desc: '', more: '' },
+          { x: -24.19, y: 48.85, desc: '', more: '' },
+          { x: 17.5, y: 62.89, desc: '', more: '' },
+          { x: 66.4, y: 23.99, desc: '', more: '' },
+          { x: 30.54, y: -46.78, desc: '', more: '' },
+          { x: -38.232, y: -64.833, desc: '', more: '' },
+          { x: -68.5, y: -31.75, desc: '', more: '' }
+        ]
+      },
+      {
+        id: 4,
+        color: '#eaac2d',
+        points: [
+          { x: -51.83, y: 128.27, desc: '', more: '' },
+          { x: 54.17, y: 97.45, desc: '', more: '' },
+          { x: 98.06, y: -21.15, desc: '', more: '' },
+          { x: 75.65, y: -108.94, desc: '', more: '' },
+          { x: -52.76, y: -111.27, desc: '', more: '' },
+          { x: -163.42, y: -27.22, desc: '', more: '' },
+          { x: -128.4, y: 42.82, desc: '', more: '' }
+        ]
+      },
+      {
+        id: 5,
+        color: '#de1d1d',
+        points: [
+          { x: 98.95, y: 177.59, desc: '', more: '' },
+          { x: 164.21, y: 60.39, desc: '', more: '' },
+          { x: 172, y: -89.8, desc: '', more: '' },
+          { x: -25.27, y: -202.08, desc: '', more: '' },
+          { x: -155.1, y: -109.5, desc: '', more: '' },
+          { x: -238, y: 40.74, desc: '', more: '' },
+          { x: -133.4, y: 143.9, desc: '', more: '' }
+        ]
+      }
     ];
 
     const maxAbs = Math.ceil(
-      Math.max(...groups.flatMap((g) => g.points.flatMap(([x, y]) => [Math.abs(x), Math.abs(y)]))) / 10
+      Math.max(...groups.flatMap((g) => g.points.flatMap((p) => [Math.abs(p.x), Math.abs(p.y)]))) / 10
     ) * 10;
     const baseMin = -maxAbs;
     const baseMax = maxAbs;
@@ -127,6 +187,9 @@
       btn.setAttribute('aria-pressed', 'true');
       activePointKey = point.key;
 
+      const description = point.desc && point.desc.trim() ? point.desc : 'No description yet.';
+      const moreText = point.more && point.more.trim() ? point.more : 'No additional details yet.';
+
       info.innerHTML = `
         <div class="info-header">
           <span class="swatch" style="background:${point.color}"></span>
@@ -136,11 +199,24 @@
         <div class="row">X: ${point.x}</div>
         <div class="row">Y: ${point.y}</div>
         <div class="row">Position: (${point.x}, ${point.y})</div>
+        <div class="row desc">${description}</div>
+        <label class="more-toggle">
+          <input type="checkbox" id="more-toggle">
+          <span>More info</span>
+        </label>
+        <div class="more-content" id="more-content">${moreText}</div>
         <button type="button" id="close-info" class="close-btn">Close</button>
       `;
 
       info.classList.add('show');
       positionInfo(point);
+
+      const moreToggle = info.querySelector('#more-toggle');
+      const moreContent = info.querySelector('#more-content');
+      moreToggle.addEventListener('change', () => {
+        moreContent.classList.toggle('show', moreToggle.checked);
+        positionInfo(point);
+      });
 
       info.querySelector('#close-info').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -168,14 +244,18 @@
     function getPointData() {
       const data = [];
       groups.forEach((group) => {
-        group.points.forEach(([x, y], i) => {
+        group.points.forEach((p, i) => {
+          const x = Array.isArray(p) ? p[0] : p.x;
+          const y = Array.isArray(p) ? p[1] : p.y;
           data.push({
             key: `g${group.id}p${i + 1}`,
             name: `G${group.id}-P${i + 1}`,
             group: group.id,
             color: group.color,
             x,
-            y
+            y,
+            desc: Array.isArray(p) ? '' : (p.desc || ''),
+            more: Array.isArray(p) ? '' : (p.more || '')
           });
         });
       });
