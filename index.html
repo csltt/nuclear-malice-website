@@ -80,13 +80,6 @@
 
     const groups = [
       {
-        id: 0,
-        color: '#313131',
-        points: [
-          { name: 'OAK-1b', x: 0, y: 0, desc: '', more: '', list: [] },
-        ]
-      },
-      {
         id: 1,
         color: '#3500d1',
         points: [
@@ -300,9 +293,22 @@
       return data;
     }
 
-    const points = getPointData();
+    const originPoint = {
+      key: 'origin',
+      name: 'Origin',
+      group: 0,
+      color: '#313131',
+      x: 0,
+      y: 0,
+      desc: '',
+      more: '',
+      list: []
+    };
+
+    const points = [originPoint, ...getPointData()];
 
     function isGroupEnabled(groupId) {
+      if (groupId === 0) return true;
       const input = checklist.querySelector(`input[data-group="${groupId}"]`);
       return !!(input && input.checked);
     }
@@ -310,7 +316,7 @@
     function syncSideText() {
       sideText.querySelectorAll('.text-block').forEach((block) => {
         const groupId = Number(block.dataset.group);
-        block.hidden = !isGroupEnabled(groupId);
+        block.hidden = !isGroupEnabled(groupId + 1);
       });
     }
 
