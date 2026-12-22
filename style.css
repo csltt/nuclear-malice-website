@@ -295,6 +295,19 @@ canvas {
   display: block;
 }
 
+.reality-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  list-style-type: disc;
+  color: #cfcfcf;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.reality-list li {
+  margin: 3px 0;
+}
+
 @media (max-width: 900px) {
   body {
     overflow: auto;
